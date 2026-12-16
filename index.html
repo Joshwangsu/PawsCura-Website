@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -33,6 +33,7 @@
         <li><a href="#how-it-works">How It Works</a></li>
         <li><a href="#ai-technology">AI Technology</a></li>
         <li><a href="#plans">Plans</a></li>
+        <li><a href="#advertise">Advertise</a></li>
         <li><a href="#download">Download</a></li>
         <li class="nav-cta-mobile"><a href="#download" class="btn btn-primary btn-block">
           <i data-lucide="download"></i> Download APK</a></li>
@@ -354,7 +355,7 @@
         <div class="plans">
           <article class="card plan reveal">
             <h3>Free Tier</h3>
-            <div class="price"><b>$0</b><span>forever</span></div>
+            <div class="price"><b>₱0</b><span>forever</span></div>
             <ul class="checks">
               <li><i data-lucide="check"></i>1 Pet Profile Slot</li>
               <li><i data-lucide="check"></i>Up to 5 AI Health Scans per month</li>
@@ -367,7 +368,7 @@
           <article class="card plan premium reveal" style="--d:.1s">
             <span class="ribbon">Best value</span>
             <h3>PawsCura Premium</h3>
-            <div class="price"><b>$9.99</b><span>USD / month</span></div>
+            <div class="price"><b>₱399</b><span>/month</span></div>
             <p class="price-alt">Cancel anytime. Unlock everything.</p>
             <ul class="checks">
               <li><i data-lucide="check"></i>Unlimited Pet Profiles</li>
@@ -377,6 +378,100 @@
               <li><i data-lucide="check"></i>100% Ad-Free Experience</li>
             </ul>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADVERTISE ============ -->
+    <section class="section section-tint" id="advertise">
+      <div class="container">
+        <div class="ad-grid">
+          <div class="ad-copy reveal">
+            <span class="eyebrow">Advertise With Us</span>
+            <h2>Promote Your Brand Inside PawsCura</h2>
+            <p class="muted-lg">Reach engaged, everyday users on our free tier and put your products, services, or offers in front of an active mobile audience.</p>
+
+            <ul class="ad-perks">
+              <li class="ad-perk">
+                <div class="icon-chip"><i data-lucide="target"></i></div>
+                <div>
+                  <h3>Engaged Mobile Audience</h3>
+                  <p>Connect with active everyday app users who regularly open and interact with PawsCura.</p>
+                </div>
+              </li>
+              <li class="ad-perk">
+                <div class="icon-chip"><i data-lucide="layout-template"></i></div>
+                <div>
+                  <h3>Native In-App Placements</h3>
+                  <p>Showcase your products, apps, local businesses, or special offers seamlessly inside the app.</p>
+                </div>
+              </li>
+              <li class="ad-perk">
+                <div class="icon-chip"><i data-lucide="megaphone"></i></div>
+                <div>
+                  <h3>Flexible Campaigns</h3>
+                  <p>Custom advertising options tailored for small businesses, local brands, and growing companies.</p>
+                </div>
+              </li>
+            </ul>
+
+            <div class="ad-direct">
+              <span class="ad-direct-label">Prefer email directly?</span>
+              <div class="ad-direct-actions">
+                <a class="ad-email-link js-ad-mailto" href="mailto:partners@pawscura.com">
+                  <i data-lucide="mail"></i>
+                  <span class="js-ad-email">partners@pawscura.com</span>
+                </a>
+                <button type="button" class="btn-copy" id="copyEmailBtn">
+                  <i data-lucide="copy"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card ad-form-card reveal" style="--d:.1s">
+            <h3>Request Advertising Info</h3>
+            <p class="ad-form-sub">Tell us about what you'd like to advertise and we'll get back to you with ad options and rates.</p>
+
+            <form id="adForm" class="ad-form" novalidate>
+              <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="adName">Your Name *</label>
+                  <input type="text" id="adName" name="name" required placeholder="Alex Rivera" />
+                </div>
+                <div class="form-group">
+                  <label for="adEmail">Business Email *</label>
+                  <input type="email" id="adEmail" name="email" required placeholder="alex@company.com" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="adCompany">Brand / Company *</label>
+                  <input type="text" id="adCompany" name="company" required placeholder="Acme Co." />
+                </div>
+                <div class="form-group">
+                  <label for="adWebsite">Website or Product Link</label>
+                  <input type="url" id="adWebsite" name="website" placeholder="https://yourbrand.com" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="adMessage">Tell us about your ad &amp; campaign goals *</label>
+                <textarea id="adMessage" name="message" rows="4" required placeholder="Share what you'd like to promote, your target audience, and preferred timeline..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="adSubmitBtn">
+                <i data-lucide="send"></i>
+                <span>Send Advertising Inquiry</span>
+              </button>
+
+              <div class="form-status" id="adStatus" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -442,6 +537,7 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#ai-technology">AI Technology</a>
         <a href="#plans">Plans</a>
+        <a href="#advertise">Advertise</a>
         <a href="#download">Download</a>
       </nav>
       <div class="disclaimer">

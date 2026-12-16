@@ -1,10 +1,12 @@
-﻿/* =====================================================================
+/* =====================================================================
    PAWSCURA – CONFIGURATION
    Paste your Expo .apk link (e.g. "https://expo.dev/artifacts/eas/xxxx.apk")
    or a local file path (e.g. "./PawsCura.apk") below.
    ===================================================================== */
 const APK_DOWNLOAD_URL = "./PawsCura.apk";
 const APP_VERSION = "v1.0.0";
+const AD_CONTACT_EMAIL = "partners@pawscura.com"; // Replace with your business email
+const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint for direct submissions
 /* ===================================================================== */
 
 (function () {
@@ -158,6 +160,199 @@ const APP_VERSION = "v1.0.0";
     } catch (err) {
       /* keep placeholder */
     }
+  }
+
+  /* ---------- Advertise contact & inquiry form ---------- */
+  const copyText = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  };
+
+  document.querySelectorAll(".js-ad-email").forEach((el) => (el.textContent = AD_CONTACT_EMAIL));
+  document.querySelectorAll(".js-ad-mailto").forEach((a) => (a.href = `mailto:${AD_CONTACT_EMAIL}`));
+
+  const copyEmailBtn = document.getElementById("copyEmailBtn");
+  if (copyEmailBtn) {
+    const labelEl = copyEmailBtn.querySelector("span");
+    let copyTimer;
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await copyText(AD_CONTACT_EMAIL);
+        if (labelEl) labelEl.textContent = "Copied!";
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          if (labelEl) labelEl.textContent = "Copy";
+        }, 2000);
+      } catch (err) {
+        /* ignore copy error */
+      }
+    });
+  }
+
+  const adForm = document.getElementById("adForm");
+  const adStatus = document.getElementById("adStatus");
+  const adSubmitBtn = document.getElementById("adSubmitBtn");
+
+  if (adForm && adStatus && adSubmitBtn) {
+    const requiredIds = ["adName", "adEmail", "adCompany", "adMessage"];
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    requiredIds.forEach((id) => {
+      const field = document.getElementById(id);
+      if (field) {
+        field.addEventListener("input", () => field.classList.remove("is-invalid"));
+        field.addEventListener("change", () => field.classList.remove("is-invalid"));
+      }
+    });
+
+    const escapeHtml = (str) =>
+      String(str).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+    const showStatus = (type, messageHtml, actions = []) => {
+      adStatus.className = `form-status ${type === "success" ? "is-success" : "is-error"}`;
+      adStatus.innerHTML = `<p>${messageHtml}</p>`;
+
+      if (actions.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "status-actions";
+        actions.forEach((act) => {
+          if (act.href) {
+            const link = document.createElement("a");
+            link.className = "status-btn";
+            link.href = act.href;
+            link.innerHTML = `${act.icon ? `<i data-lucide="${act.icon}"></i>` : ""}<span>${escapeHtml(act.label)}</span>`;
+            wrap.appendChild(link);
+          } else if (act.onClick) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "status-btn";
+            btn.innerHTML = `${act.icon ? `<i data-lucide="${act.icon}"></i>` : ""}<span>${escapeHtml(act.label)}</span>`;
+            btn.addEventListener("click", () => act.onClick(btn));
+            wrap.appendChild(btn);
+          }
+        });
+        adStatus.appendChild(wrap);
+      }
+
+      adStatus.hidden = false;
+      if (window.lucide) lucide.createIcons();
+    };
+
+    adForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const honeypot = adForm.querySelector('input[name="_gotcha"]');
+      if (honeypot && honeypot.value.trim()) return;
+
+      let firstInvalid = null;
+      requiredIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (!field) return;
+        const val = field.value.trim();
+        const valid = id === "adEmail" ? emailPattern.test(val) : val.length > 0;
+        field.classList.toggle("is-invalid", !valid);
+        if (!valid && !firstInvalid) firstInvalid = field;
+      });
+
+      if (firstInvalid) {
+        showStatus("error", "Please fill in all required fields with a valid business email.");
+        firstInvalid.focus();
+        return;
+      }
+
+      const data = {
+        name: document.getElementById("adName").value.trim(),
+        email: document.getElementById("adEmail").value.trim(),
+        company: document.getElementById("adCompany").value.trim(),
+        website: document.getElementById("adWebsite").value.trim(),
+        message: document.getElementById("adMessage").value.trim(),
+      };
+
+      const subject = `[PawsCura Ad Inquiry] ${data.company}`;
+      const body = [
+        `Name: ${data.name}`,
+        `Business Email: ${data.email}`,
+        `Brand / Company: ${data.company}`,
+        `Website / Product Link: ${data.website || "Not provided"}`,
+        "",
+        "Campaign Details:",
+        data.message,
+      ].join("\n");
+      const mailtoHref = `mailto:${AD_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      const copyAction = {
+        label: "Copy inquiry text",
+        icon: "copy",
+        onClick: async (btn) => {
+          try {
+            await copyText(`To: ${AD_CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`);
+            const span = btn.querySelector("span");
+            if (span) span.textContent = "Copied!";
+            setTimeout(() => {
+              if (span) span.textContent = "Copy inquiry text";
+            }, 2000);
+          } catch (err) {
+            /* ignore copy error */
+          }
+        },
+      };
+
+      if (AD_FORM_ENDPOINT) {
+        const submitLabel = adSubmitBtn.querySelector("span");
+        adSubmitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = "Sending...";
+
+        try {
+          const res = await fetch(AD_FORM_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(data),
+          });
+          if (!res.ok) throw new Error("Request failed");
+          adForm.reset();
+          showStatus("success", "Thanks! Your advertising inquiry has been sent. We'll reach out shortly.");
+        } catch (err) {
+          showStatus(
+            "error",
+            `We couldn't submit the form right now. Please email <strong>${escapeHtml(AD_CONTACT_EMAIL)}</strong> directly or copy your inquiry below.`,
+            [
+              { label: "Send via email app", icon: "mail", href: mailtoHref },
+              copyAction,
+            ]
+          );
+        } finally {
+          adSubmitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = "Send Advertising Inquiry";
+        }
+        return;
+      }
+
+      const tempLink = document.createElement("a");
+      tempLink.href = mailtoHref;
+      tempLink.style.display = "none";
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      document.body.removeChild(tempLink);
+
+      showStatus(
+        "success",
+        `Your email app was opened to send this inquiry to <strong>${escapeHtml(AD_CONTACT_EMAIL)}</strong>. Using webmail instead? Copy the message or open your email app below.`,
+        [
+          copyAction,
+          { label: "Open email app again", icon: "mail", href: mailtoHref },
+        ]
+      );
+    });
   }
 })();
 

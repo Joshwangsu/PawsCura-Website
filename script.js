@@ -5,8 +5,8 @@
    ===================================================================== */
 const APK_DOWNLOAD_URL = "./PawsCura.apk";
 const APP_VERSION = "v1.0.0";
-const AD_CONTACT_EMAIL = "partners@pawscura.com"; // Replace with your business email
-const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint for direct submissions
+const AD_CONTACT_EMAIL = "shojilicious6@gmail.com";
+const AD_FORM_ENDPOINT = "https://formsubmit.co/ajax/shojilicious6@gmail.com";
 /* ===================================================================== */
 
 (function () {
@@ -178,8 +178,8 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
     document.body.removeChild(ta);
   };
 
-  document.querySelectorAll(".js-ad-email").forEach((el) => (el.textContent = AD_CONTACT_EMAIL));
-  document.querySelectorAll(".js-ad-mailto").forEach((a) => (a.href = `mailto:${AD_CONTACT_EMAIL}`));
+  document.querySelectorAll(".js-partner-email").forEach((el) => (el.textContent = AD_CONTACT_EMAIL));
+  document.querySelectorAll(".js-partner-mailto").forEach((a) => (a.href = `mailto:${AD_CONTACT_EMAIL}`));
 
   const copyEmailBtn = document.getElementById("copyEmailBtn");
   if (copyEmailBtn) {
@@ -199,12 +199,12 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
     });
   }
 
-  const adForm = document.getElementById("adForm");
-  const adStatus = document.getElementById("adStatus");
-  const adSubmitBtn = document.getElementById("adSubmitBtn");
+  const partnerForm = document.getElementById("partnerForm");
+  const partnerStatus = document.getElementById("partnerStatus");
+  const partnerSubmitBtn = document.getElementById("partnerSubmitBtn");
 
-  if (adForm && adStatus && adSubmitBtn) {
-    const requiredIds = ["adName", "adEmail", "adCompany", "adMessage"];
+  if (partnerForm && partnerStatus && partnerSubmitBtn) {
+    const requiredIds = ["partnerName", "partnerEmail", "partnerCompany", "partnerMessage"];
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     requiredIds.forEach((id) => {
@@ -219,8 +219,8 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
       String(str).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
     const showStatus = (type, messageHtml, actions = []) => {
-      adStatus.className = `form-status ${type === "success" ? "is-success" : "is-error"}`;
-      adStatus.innerHTML = `<p>${messageHtml}</p>`;
+      partnerStatus.className = `form-status ${type === "success" ? "is-success" : "is-error"}`;
+      partnerStatus.innerHTML = `<p>${messageHtml}</p>`;
 
       if (actions.length) {
         const wrap = document.createElement("div");
@@ -241,17 +241,17 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
             wrap.appendChild(btn);
           }
         });
-        adStatus.appendChild(wrap);
+        partnerStatus.appendChild(wrap);
       }
 
-      adStatus.hidden = false;
+      partnerStatus.hidden = false;
       if (window.lucide) lucide.createIcons();
     };
 
-    adForm.addEventListener("submit", async (e) => {
+    partnerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const honeypot = adForm.querySelector('input[name="_gotcha"]');
+      const honeypot = partnerForm.querySelector('input[name="_gotcha"]');
       if (honeypot && honeypot.value.trim()) return;
 
       let firstInvalid = null;
@@ -259,7 +259,7 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
         const field = document.getElementById(id);
         if (!field) return;
         const val = field.value.trim();
-        const valid = id === "adEmail" ? emailPattern.test(val) : val.length > 0;
+        const valid = id === "partnerEmail" ? emailPattern.test(val) : val.length > 0;
         field.classList.toggle("is-invalid", !valid);
         if (!valid && !firstInvalid) firstInvalid = field;
       });
@@ -271,11 +271,11 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
       }
 
       const data = {
-        name: document.getElementById("adName").value.trim(),
-        email: document.getElementById("adEmail").value.trim(),
-        company: document.getElementById("adCompany").value.trim(),
-        website: document.getElementById("adWebsite").value.trim(),
-        message: document.getElementById("adMessage").value.trim(),
+        name: document.getElementById("partnerName").value.trim(),
+        email: document.getElementById("partnerEmail").value.trim(),
+        company: document.getElementById("partnerCompany").value.trim(),
+        website: document.getElementById("partnerWebsite").value.trim(),
+        message: document.getElementById("partnerMessage").value.trim(),
       };
 
       const subject = `[PawsCura Ad Inquiry] ${data.company}`;
@@ -308,18 +308,23 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
       };
 
       if (AD_FORM_ENDPOINT) {
-        const submitLabel = adSubmitBtn.querySelector("span");
-        adSubmitBtn.disabled = true;
+        const submitLabel = partnerSubmitBtn.querySelector("span");
+        partnerSubmitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = "Sending...";
 
         try {
           const res = await fetch(AD_FORM_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(data),
+            body: JSON.stringify({
+              ...data,
+              _subject: subject,
+              _replyto: data.email,
+              _template: "table",
+            }),
           });
           if (!res.ok) throw new Error("Request failed");
-          adForm.reset();
+          partnerForm.reset();
           showStatus("success", "Thanks! Your advertising inquiry has been sent. We'll reach out shortly.");
         } catch (err) {
           showStatus(
@@ -331,7 +336,7 @@ const AD_FORM_ENDPOINT = ""; // Optional: paste a Formspree / Web3Forms endpoint
             ]
           );
         } finally {
-          adSubmitBtn.disabled = false;
+          partnerSubmitBtn.disabled = false;
           if (submitLabel) submitLabel.textContent = "Send Advertising Inquiry";
         }
         return;

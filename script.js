@@ -317,13 +317,21 @@ const AD_FORM_ENDPOINT = "https://formsubmit.co/ajax/shojilicious6@gmail.com";
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-              ...data,
+              name: data.name,
+              email: data.email,
+              company: data.company,
+              website: data.website || "Not provided",
+              message: data.message,
               _subject: subject,
               _replyto: data.email,
+              _captcha: "false",
               _template: "table",
             }),
           });
-          if (!res.ok) throw new Error("Request failed");
+          const result = await res.json().catch(() => ({}));
+          if (!res.ok || result.success === "false" || result.success === false) {
+            throw new Error(result.message || "Request failed");
+          }
           partnerForm.reset();
           showStatus("success", "Thanks! Your advertising inquiry has been sent. We'll reach out shortly.");
         } catch (err) {

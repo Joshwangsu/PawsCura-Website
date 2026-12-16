@@ -314,7 +314,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .form-group input.is-invalid, .form-group select.is-invalid, .form-group textarea.is-invalid {
   border-color: var(--urgent); background: #fffafa;
 }
-.form-group textarea { resize: vertical; min-height: 104px; }
+.form-group textarea { resize: none; min-height: 104px; }
 .form-status { padding: 14px 16px; border-radius: 18px; font-size: .88rem; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid transparent; }
 .form-status[hidden] { display: none; }
 .form-status.is-success { background: #ecfdf5; border-color: #86efac; color: #166534; }
